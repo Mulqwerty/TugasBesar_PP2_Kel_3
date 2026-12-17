@@ -1,0 +1,5 @@
+# Salin file ini menjadi db.properties dan isi nilai lokal.
+# Jangan isi atau commit kata sandi asli ke repositori.
+db.url=jdbc:mysql://localhost:3306/nama_database
+db.username=isi_username_lokal
+db.password=isi_password_lokal

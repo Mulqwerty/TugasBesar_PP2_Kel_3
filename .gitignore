@@ -1,0 +1,26 @@
+# Folder build & output Java
+build/
+bin/
+out/
+target/
+*.class
+*.log
+
+# File konfigurasi IDE
+.idea/
+*.iml
+.vscode/*
+!.vscode/settings.json
+nbproject/private/
+.classpath
+.project
+.settings/
+
+# File kredensial asli (WAJIB dikecualikan)
+config/db.properties
+*.properties
+!config/db.properties.example
+
+# File sistem operasi
+.DS_Store
+Thumbs.db
