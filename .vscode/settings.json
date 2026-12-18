@@ -1,5 +1,14 @@
 {
+    "java.project.sourcePaths": [
+        "Source/src"
+    ],
     "java.project.referencedLibraries": [
         "Source\\lib\\mysql-connector-j-26.10.0.jar"
-    ]
+    ],
+    "terminal.integrated.profiles.windows": {
+        "pwsh 7.7.1": {
+            "path": "C:\\Users\\Raeval\\Documents\\pwsh-7.7.1\\pwsh.exe"
+        }
+    },
+    "terminal.integrated.defaultProfile.windows": "pwsh 7.7.1"
 }
