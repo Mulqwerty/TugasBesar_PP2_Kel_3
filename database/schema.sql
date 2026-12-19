@@ -61,3 +61,32 @@ CREATE TABLE resep (
         FOREIGN KEY (id_bahan) REFERENCES bahan(id_bahan)
         ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB;
+
+-- 6. Tabel Penjualan (Header Transaksi)
+CREATE TABLE penjualan (
+    id_penjualan INT AUTO_INCREMENT PRIMARY KEY,
+    id_pengguna INT NOT NULL,
+    tanggal DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    total_bayar DECIMAL(12,2) NOT NULL,
+    uang_diterima DECIMAL(12,2) NOT NULL,
+    kembalian DECIMAL(12,2) NOT NULL,
+    CONSTRAINT fk_penjualan_pengguna
+        FOREIGN KEY (id_pengguna) REFERENCES pengguna(id_pengguna)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- 7. Tabel Detail Penjualan (Item per Transaksi)
+CREATE TABLE detail_penjualan (
+    id_detail INT AUTO_INCREMENT PRIMARY KEY,
+    id_penjualan INT NOT NULL,
+    id_menu INT NOT NULL,
+    qty INT NOT NULL,
+    harga_satuan DECIMAL(12,2) NOT NULL,
+    subtotal DECIMAL(12,2) NOT NULL,
+    CONSTRAINT fk_detail_penjualan
+        FOREIGN KEY (id_penjualan) REFERENCES penjualan(id_penjualan)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_detail_menu
+        FOREIGN KEY (id_menu) REFERENCES menu(id_menu)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
