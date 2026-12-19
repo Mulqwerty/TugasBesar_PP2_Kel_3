@@ -37,3 +37,27 @@ CREATE TABLE pembelian_bahan (
         FOREIGN KEY (id_pengguna) REFERENCES pengguna(id_pengguna)
         ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB;
+
+-- 4. Tabel Menu
+CREATE TABLE menu (
+    id_menu INT AUTO_INCREMENT PRIMARY KEY,
+    nama_menu VARCHAR(100) NOT NULL UNIQUE,
+    tipe_menu ENUM('MINUMAN', 'MAKANAN') NOT NULL,
+    harga_dasar DECIMAL(12,2) NOT NULL,
+    promo_aktif TINYINT(1) NOT NULL DEFAULT 0
+) ENGINE=InnoDB;
+
+-- 5. Tabel Resep (Relasi Menu dengan Bahan Baku)
+CREATE TABLE resep (
+    id_resep INT AUTO_INCREMENT PRIMARY KEY,
+    id_menu INT NOT NULL,
+    id_bahan INT NOT NULL,
+    takaran DECIMAL(10,2) NOT NULL,
+    UNIQUE KEY uq_resep_menu_bahan (id_menu, id_bahan),
+    CONSTRAINT fk_resep_menu
+        FOREIGN KEY (id_menu) REFERENCES menu(id_menu)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_resep_bahan
+        FOREIGN KEY (id_bahan) REFERENCES bahan(id_bahan)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
