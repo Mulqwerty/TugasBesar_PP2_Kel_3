@@ -1,3 +1,4 @@
+
 package model;
 
 import java.math.BigDecimal;
@@ -9,7 +10,7 @@ public class Resep {
     private int idBahan;
     private BigDecimal takaran;
 
-    // Opsional untuk tampilan tabel hasil JOIN ke bahan
+    // Informasi tambahan untuk tampilan komposisi resep
     private String namaBahan;
     private String satuan;
 
@@ -27,6 +28,16 @@ public class Resep {
         this.idMenu = idMenu;
         this.idBahan = idBahan;
         setTakaran(takaran);
+    }
+
+    // Constructor dengan informasi lengkap bahan resep
+    public Resep(int idMenu, int idBahan, String namaBahan,
+                 BigDecimal takaran, String satuan) {
+        this.idMenu = idMenu;
+        this.idBahan = idBahan;
+        this.namaBahan = namaBahan;
+        setTakaran(takaran);
+        this.satuan = satuan;
     }
 
     public int getIdResep() {
@@ -59,7 +70,9 @@ public class Resep {
 
     public void setTakaran(BigDecimal takaran) {
         if (takaran == null || takaran.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Takaran harus lebih dari 0!");
+            throw new IllegalArgumentException(
+                "Takaran harus lebih dari 0!"
+            );
         }
         this.takaran = takaran;
     }
