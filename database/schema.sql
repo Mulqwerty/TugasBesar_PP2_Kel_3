@@ -90,3 +90,25 @@ CREATE TABLE detail_penjualan (
         FOREIGN KEY (id_menu) REFERENCES menu(id_menu)
         ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB;
+
+-- 8. Tabel Stok Opname
+CREATE TABLE stok_opname (
+    id_opname INT AUTO_INCREMENT PRIMARY KEY,
+    tanggal DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id_bahan INT NOT NULL,
+    stok_sistem DECIMAL(10,2) NOT NULL,
+    stok_fisik DECIMAL(10,2) NOT NULL,
+    selisih DECIMAL(10,2) NOT NULL,
+    keterangan VARCHAR(255) NULL,
+    id_pengguna INT NOT NULL,
+
+    CONSTRAINT fk_opname_bahan
+        FOREIGN KEY (id_bahan)
+        REFERENCES bahan(id_bahan)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+
+    CONSTRAINT fk_opname_pengguna
+        FOREIGN KEY (id_pengguna)
+        REFERENCES pengguna(id_pengguna)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
