@@ -28,9 +28,9 @@ public class PenjualanDAO {
                            + "WHERE r.id_menu = ? "
                            + "GROUP BY r.id_bahan, b.stok, b.nama_bahan";
 
-        String sqlInsertHeader = "INSERT INTO penjualan (id_pengguna, total_bayar, metode_bayar, status) "
+        String sqlInsertHeader = "INSERT INTO penjualan (id_pengguna, total_bayar, uang_diterima, kembalian) "
                                + "VALUES (?, ?, ?, ?)";
-        String sqlInsertDetail = "INSERT INTO detail_penjualan (id_penjualan, id_menu, jumlah, harga_satuan, subtotal) "
+        String sqlInsertDetail = "INSERT INTO detail_penjualan (id_penjualan, id_menu, qty, harga_satuan, subtotal) "
                                + "VALUES (?, ?, ?, ?, ?)";
         String sqlPotongStok = "UPDATE bahan SET stok = stok - ? "
                               + "WHERE id_bahan = ? AND stok >= ?";
@@ -65,7 +65,18 @@ public class PenjualanDAO {
                     }
                 }
 
-                // 2. Validasi stok cukup sebelum menulis transaksi
+                // 2. Validasi uang diterima & hitung kembalian
+                BigDecimal uangDiterima = penjualan.getUangDiterima() != null
+                        ? penjualan.getUangDiterima()
+                        : BigDecimal.ZERO;
+                if (uangDiterima.compareTo(totalBayar) < 0) {
+                    throw new IllegalArgumentException("Uang diterima kurang dari total bayar!");
+                }
+                penjualan.setTotalBayar(totalBayar);
+                penjualan.setUangDiterima(uangDiterima); // otomatis menghitung kembalian di model
+                BigDecimal kembalian = penjualan.getKembalian();
+
+                // 3. Validasi stok cukup sebelum menulis transaksi
                 for (Map.Entry<Integer, BigDecimal> entry : totalKebutuhanBahan.entrySet()) {
                     int idBahan = entry.getKey();
                     BigDecimal butuh = entry.getValue();
@@ -79,16 +90,13 @@ public class PenjualanDAO {
                     }
                 }
 
-                // 3. Simpan header penjualan
+                // 4. Simpan header penjualan
                 int idPenjualan;
-                String metode = penjualan.getMetodeBayar() != null ? penjualan.getMetodeBayar() : "TUNAI";
-                String status = penjualan.getStatus() != null ? penjualan.getStatus() : "SELESAI";
-
                 try (PreparedStatement psHeader = conn.prepareStatement(sqlInsertHeader, Statement.RETURN_GENERATED_KEYS)) {
                     psHeader.setInt(1, penjualan.getIdPengguna());
                     psHeader.setBigDecimal(2, totalBayar);
-                    psHeader.setString(3, metode);
-                    psHeader.setString(4, status);
+                    psHeader.setBigDecimal(3, uangDiterima);
+                    psHeader.setBigDecimal(4, kembalian);
                     psHeader.executeUpdate();
 
                     try (ResultSet keys = psHeader.getGeneratedKeys()) {
@@ -97,11 +105,10 @@ public class PenjualanDAO {
                         }
                         idPenjualan = keys.getInt(1);
                         penjualan.setIdPenjualan(idPenjualan);
-                        penjualan.setTotalBayar(totalBayar);
                     }
                 }
 
-                // 4. Simpan detail penjualan
+                // 5. Simpan detail penjualan
                 try (PreparedStatement psDetail = conn.prepareStatement(sqlInsertDetail)) {
                     for (DetailPenjualan item : penjualan.getItems()) {
                         psDetail.setInt(1, idPenjualan);
@@ -114,7 +121,7 @@ public class PenjualanDAO {
                     psDetail.executeBatch();
                 }
 
-                // 5. Potong stok bahan baku
+                // 6. Potong stok bahan baku
                 try (PreparedStatement psStok = conn.prepareStatement(sqlPotongStok)) {
                     for (Map.Entry<Integer, BigDecimal> entry : totalKebutuhanBahan.entrySet()) {
                         int idBahan = entry.getKey();
@@ -143,8 +150,8 @@ public class PenjualanDAO {
     }
 
     public List<Penjualan> findAll() throws SQLException {
-        String sql = "SELECT id_penjualan, id_pengguna, tanggal_jual, total_bayar, metode_bayar, status "
-                   + "FROM penjualan ORDER BY tanggal_jual DESC";
+        String sql = "SELECT id_penjualan, id_pengguna, tanggal, total_bayar, uang_diterima, kembalian "
+                   + "FROM penjualan ORDER BY tanggal DESC";
         List<Penjualan> list = new ArrayList<>();
 
         try (Connection conn = KoneksiDB.getConnection();
@@ -155,13 +162,12 @@ public class PenjualanDAO {
                 Penjualan p = new Penjualan();
                 p.setIdPenjualan(rs.getInt("id_penjualan"));
                 p.setIdPengguna(rs.getInt("id_pengguna"));
-                Timestamp ts = rs.getTimestamp("tanggal_jual");
+                Timestamp ts = rs.getTimestamp("tanggal");
                 if (ts != null) {
                     p.setTanggalJual(ts.toLocalDateTime());
                 }
                 p.setTotalBayar(rs.getBigDecimal("total_bayar"));
-                p.setMetodeBayar(rs.getString("metode_bayar"));
-                p.setStatus(rs.getString("status"));
+                p.setUangDiterima(rs.getBigDecimal("uang_diterima")); // otomatis menyinkronkan kembalian
                 list.add(p);
             }
         }
