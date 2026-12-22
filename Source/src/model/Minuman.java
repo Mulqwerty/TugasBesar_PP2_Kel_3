@@ -1,8 +1,11 @@
+
 package model;
 
 import java.math.BigDecimal;
 
-public class Minuman extends Menu {
+public class Minuman extends Menu implements Diskon {
+
+    private static final double PERSENTASE_DISKON = 10.0;
 
     public Minuman() {
         super();
@@ -19,5 +22,18 @@ public class Minuman extends Menu {
     @Override
     public String getTipeMenu() {
         return "MINUMAN";
+    }
+
+    @Override
+    public double hitungDiskon(double subtotal) {
+        if (subtotal < 0) {
+            throw new IllegalArgumentException("Subtotal tidak boleh negatif!");
+        }
+
+        if (isPromoAktif()) {
+            return subtotal * PERSENTASE_DISKON / 100.0;
+        }
+
+        return 0.0;
     }
 }
