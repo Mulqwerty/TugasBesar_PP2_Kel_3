@@ -123,7 +123,8 @@ public class FormLogin extends JFrame {
                         "Login Sukses",
                         JOptionPane.INFORMATION_MESSAGE
                 );
-                // Navigasi ke DashboardFrame akan dihubungkan pada Tahap 7
+                new DashboardFrame(pengguna).setVisible(true);
+                dispose();
             } else {
                 JOptionPane.showMessageDialog(
                         this,
