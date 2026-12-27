@@ -29,7 +29,7 @@ public class DatabaseConfig {
     }
 
     public static String getUser() {
-        return props.getProperty("db.user").trim();
+        return props.getProperty("db.user", props.getProperty("db.username")).trim();
     }
 
     public static String getPassword() {
@@ -37,6 +37,10 @@ public class DatabaseConfig {
     }
 
     public static String getJdbcUrl() {
+        String url = props.getProperty("db.url", "").trim();
+        if (!url.isEmpty()) {
+            return url;
+        }
         return "jdbc:mysql://" + getHost() + ":" + getPort() + "/" + getName()
                 + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Jakarta";
     }

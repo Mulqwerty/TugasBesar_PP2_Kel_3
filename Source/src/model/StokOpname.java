@@ -11,7 +11,6 @@ public class StokOpname {
     private int idBahan;
     private BigDecimal stokSistem;
     private BigDecimal stokFisik;
-    private BigDecimal selisih;
     private String keterangan;
     private int idPengguna;
 
@@ -27,10 +26,9 @@ public class StokOpname {
         this.tanggal = tanggal;
         this.idBahan = idBahan;
         this.stokSistem = stokSistem;
-        this.stokFisik = stokFisik;
+        setStokFisik(stokFisik);
         this.keterangan = keterangan;
         this.idPengguna = idPengguna;
-        this.selisih = hitungSelisih();
     }
 
     public BigDecimal hitungSelisih() {
@@ -44,7 +42,6 @@ public class StokOpname {
         }
 
         this.stokFisik = stokFisik;
-        this.selisih = hitungSelisih();
     }
 
     public int getIdOpname() {
@@ -84,7 +81,7 @@ public class StokOpname {
     }
 
     public BigDecimal getSelisih() {
-        return selisih;
+        return hitungSelisih();
     }
 
     public String getKeterangan() {
