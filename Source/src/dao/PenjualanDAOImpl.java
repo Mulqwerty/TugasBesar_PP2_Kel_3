@@ -51,8 +51,7 @@ public class PenjualanDAOImpl implements PenjualanDAO {
                 }
 
                 if (item.getJumlah() <= 0) {
-                    bahanKurang.add(
-                            "Jumlah menu harus lebih dari 0.");
+                    bahanKurang.add("Jumlah menu harus lebih dari 0.");
                     continue;
                 }
 
@@ -70,9 +69,7 @@ public class PenjualanDAOImpl implements PenjualanDAO {
                             resepDitemukan = true;
 
                             int idBahan = rs.getInt("id_bahan");
-
                             BigDecimal kebutuhan = rs.getBigDecimal("kebutuhan");
-
                             BigDecimal stok = rs.getBigDecimal("stok");
 
                             totalKebutuhan.merge(
@@ -123,7 +120,8 @@ public class PenjualanDAOImpl implements PenjualanDAO {
                     "Item penjualan tidak boleh kosong!");
         }
 
-        List<String> bahanTidakCukup = cekKecukupanBahan(penjualan.getItems());
+        List<String> bahanTidakCukup =
+                cekKecukupanBahan(penjualan.getItems());
 
         if (!bahanTidakCukup.isEmpty()) {
             throw new SQLException(
@@ -138,11 +136,12 @@ public class PenjualanDAOImpl implements PenjualanDAO {
         String sqlInsertDetail = "INSERT INTO detail_penjualan "
                 + "(id_penjualan, id_menu, qty, harga_satuan, subtotal) "
                 + "VALUES (?, ?, ?, ?, ?)";
-
+        String sqlCekStok = "SELECT stok, nama_bahan FROM bahan WHERE id_bahan = ? FOR UPDATE";
         String sqlPotongStok = "UPDATE bahan SET stok = stok - ? "
                 + "WHERE id_bahan = ? AND stok >= ?";
 
-        Map<Integer, BigDecimal> totalKebutuhanBahan = new LinkedHashMap<>();
+        Map<Integer, BigDecimal> totalKebutuhanBahan =
+                new LinkedHashMap<>();
 
         BigDecimal totalBayar = BigDecimal.ZERO;
 
@@ -174,7 +173,8 @@ public class PenjualanDAOImpl implements PenjualanDAO {
                     item.setSubtotal(subtotal);
                     totalBayar = totalBayar.add(subtotal);
 
-                    try (PreparedStatement ps = conn.prepareStatement(sqlKebutuhan)) {
+                    try (PreparedStatement ps =
+                            conn.prepareStatement(sqlKebutuhan)) {
 
                         ps.setInt(1, item.getJumlah());
                         ps.setInt(2, item.getIdMenu());
@@ -185,7 +185,8 @@ public class PenjualanDAOImpl implements PenjualanDAO {
 
                                 int idBahan = rs.getInt("id_bahan");
 
-                                BigDecimal kebutuhan = rs.getBigDecimal("kebutuhan");
+                                BigDecimal kebutuhan =
+                                        rs.getBigDecimal("kebutuhan");
 
                                 totalKebutuhanBahan.merge(
                                         idBahan,
@@ -195,7 +196,34 @@ public class PenjualanDAOImpl implements PenjualanDAO {
                         }
                     }
                 }
+try (PreparedStatement psCekStok =
+        conn.prepareStatement(sqlCekStok)) {
 
+    for (Map.Entry<Integer, BigDecimal> entry
+            : totalKebutuhanBahan.entrySet()) {
+
+        int idBahan = entry.getKey();
+        BigDecimal kebutuhan = entry.getValue();
+
+        psCekStok.setInt(1, idBahan);
+
+        try (ResultSet rs = psCekStok.executeQuery()) {
+
+            if (!rs.next()) {
+                throw new SQLException(
+                        "Bahan tidak ditemukan: " + idBahan);
+            }
+
+            BigDecimal stok = rs.getBigDecimal("stok");
+            String namaBahan = rs.getString("nama_bahan");
+
+            if (stok == null || stok.compareTo(kebutuhan) < 0) {
+                throw new SQLException(
+                        "Stok tidak cukup untuk bahan: " + namaBahan);
+            }
+        }
+    }
+}
                 BigDecimal uangDiterima = penjualan.getUangDiterima();
 
                 if (uangDiterima == null
@@ -205,13 +233,15 @@ public class PenjualanDAOImpl implements PenjualanDAO {
                             "Uang pembayaran tidak mencukupi.");
                 }
 
-                BigDecimal kembalian = uangDiterima.subtract(totalBayar);
+                BigDecimal kembalian =
+                        uangDiterima.subtract(totalBayar);
 
                 int idPenjualan;
 
-                try (PreparedStatement psHeader = conn.prepareStatement(
-                        sqlInsertHeader,
-                        Statement.RETURN_GENERATED_KEYS)) {
+                try (PreparedStatement psHeader =
+                        conn.prepareStatement(
+                                sqlInsertHeader,
+                                Statement.RETURN_GENERATED_KEYS)) {
 
                     psHeader.setInt(
                             1,
@@ -237,7 +267,8 @@ public class PenjualanDAOImpl implements PenjualanDAO {
                 penjualan.setIdPenjualan(idPenjualan);
                 penjualan.setTotalBayar(totalBayar);
 
-                try (PreparedStatement psDetail = conn.prepareStatement(sqlInsertDetail)) {
+                try (PreparedStatement psDetail =
+                        conn.prepareStatement(sqlInsertDetail)) {
 
                     for (DetailPenjualan item : penjualan.getItems()) {
 
@@ -245,11 +276,9 @@ public class PenjualanDAOImpl implements PenjualanDAO {
                         psDetail.setInt(2, item.getIdMenu());
                         psDetail.setInt(3, item.getJumlah());
                         psDetail.setBigDecimal(
-                                4,
-                                item.getHargaSatuan());
+                                4, item.getHargaSatuan());
                         psDetail.setBigDecimal(
-                                5,
-                                item.getSubtotal());
+                                5, item.getSubtotal());
 
                         psDetail.addBatch();
                     }
@@ -257,9 +286,11 @@ public class PenjualanDAOImpl implements PenjualanDAO {
                     psDetail.executeBatch();
                 }
 
-                try (PreparedStatement psStok = conn.prepareStatement(sqlPotongStok)) {
+                try (PreparedStatement psStok =
+                        conn.prepareStatement(sqlPotongStok)) {
 
-                    for (Map.Entry<Integer, BigDecimal> entry : totalKebutuhanBahan.entrySet()) {
+                    for (Map.Entry<Integer, BigDecimal> entry
+                            : totalKebutuhanBahan.entrySet()) {
 
                         int idBahan = entry.getKey();
                         BigDecimal kebutuhan = entry.getValue();
@@ -317,31 +348,19 @@ public class PenjualanDAOImpl implements PenjualanDAO {
 
                 Penjualan p = new Penjualan();
 
-                p.setIdPenjualan(
-                        rs.getInt("id_penjualan"));
-
-                p.setIdPengguna(
-                        rs.getInt("id_pengguna"));
+                p.setIdPenjualan(rs.getInt("id_penjualan"));
+                p.setIdPengguna(rs.getInt("id_pengguna"));
 
                 Timestamp ts = rs.getTimestamp("tanggal");
 
                 if (ts != null) {
-                    p.setTanggalJual(
-                            ts.toLocalDateTime());
+                    p.setTanggalJual(ts.toLocalDateTime());
                 }
 
-                p.setTotalBayar(
-                        rs.getBigDecimal("total_bayar"));
-
-                p.setUangDiterima(
-                        rs.getBigDecimal("uang_diterima"));
-
-                p.setTotalBayar(
-                        rs.getBigDecimal("total_bayar"));
-
-                p.setUangDiterima(
-                        rs.getBigDecimal("uang_diterima"));
-
+                p.setTotalBayar(rs.getBigDecimal("total_bayar"));
+                p.setUangDiterima(rs.getBigDecimal("uang_diterima"));
+                p.setKembalian(rs.getBigDecimal("kembalian"));
+                
                 list.add(p);
             }
         }
@@ -349,4 +368,3 @@ public class PenjualanDAOImpl implements PenjualanDAO {
         return list;
     }
 }
-
