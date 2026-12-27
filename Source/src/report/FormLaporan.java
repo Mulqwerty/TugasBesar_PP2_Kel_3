@@ -29,7 +29,9 @@ public class FormLaporan extends JFrame {
     private JLabel lblTotalPendapatan;
 
     private final NumberFormat formatRupiah =
-            NumberFormat.getCurrencyInstance(new Locale("id", "ID"));
+            NumberFormat.getCurrencyInstance(
+                    Locale.forLanguageTag("id-ID")
+            );
 
     public FormLaporan() {
         laporanDAO = new LaporanDAOImpl();
@@ -37,58 +39,100 @@ public class FormLaporan extends JFrame {
     }
 
     private void initComponents() {
+
         setTitle("Laporan Penjualan - Kedai Kopi");
-        setSize(900, 550);
+        setSize(1100, 700);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
-        JPanel panelUtama = new JPanel(new BorderLayout(15, 15));
+        JPanel panelUtama = new JPanel(
+                new BorderLayout(15, 15)
+        );
+
         panelUtama.setBorder(
                 BorderFactory.createEmptyBorder(20, 20, 20, 20)
         );
 
-        // HEADER
+        // ================= HEADER =================
+
         JLabel lblJudul = new JLabel(
                 "LAPORAN PENJUALAN KEDAI KOPI",
                 JLabel.CENTER
         );
-        lblJudul.setFont(new Font("SansSerif", Font.BOLD, 22));
+
+        lblJudul.setFont(
+                new Font("SansSerif", Font.BOLD, 22)
+        );
 
         JLabel lblSubjudul = new JLabel(
                 "Rekapitulasi penjualan berdasarkan periode tanggal",
                 JLabel.CENTER
         );
-        lblSubjudul.setFont(new Font("SansSerif", Font.PLAIN, 13));
 
-        JPanel panelHeader = new JPanel(new GridLayout(2, 1, 5, 5));
+        lblSubjudul.setFont(
+                new Font("SansSerif", Font.PLAIN, 13)
+        );
+
+        JPanel panelHeader = new JPanel(
+                new GridLayout(2, 1, 5, 5)
+        );
+
         panelHeader.add(lblJudul);
         panelHeader.add(lblSubjudul);
 
-        panelUtama.add(panelHeader, BorderLayout.NORTH);
+        panelUtama.add(
+                panelHeader,
+                BorderLayout.NORTH
+        );
 
-        // FILTER TANGGAL
-        JPanel panelFilter = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
+        // ================= FILTER TANGGAL =================
+
+        JPanel panelFilter = new JPanel(
+                new FlowLayout(FlowLayout.LEFT, 10, 10)
+        );
+
         panelFilter.setBorder(
-                BorderFactory.createTitledBorder("Filter Periode Laporan")
+                BorderFactory.createTitledBorder(
+                        "Filter Periode Laporan"
+                )
         );
 
         txtTanggalMulai = new JTextField(10);
         txtTanggalSelesai = new JTextField(10);
 
-        txtTanggalMulai.setText(LocalDate.now().withDayOfMonth(1).toString());
-        txtTanggalSelesai.setText(LocalDate.now().toString());
+        txtTanggalMulai.setText(
+                LocalDate.now()
+                        .withDayOfMonth(1)
+                        .toString()
+        );
 
-        JButton btnTampilkan = new JButton("Tampilkan Laporan");
+        txtTanggalSelesai.setText(
+                LocalDate.now().toString()
+        );
+
+        JButton btnTampilkan = new JButton(
+                "Tampilkan Laporan"
+        );
+
         JButton btnReset = new JButton("Reset");
+
+        JButton btnPratinjau = new JButton("Pratinjau");
+
+        JButton btnCetak = new JButton("Cetak");
 
         panelFilter.add(new JLabel("Tanggal Mulai:"));
         panelFilter.add(txtTanggalMulai);
+
         panelFilter.add(new JLabel("Tanggal Selesai:"));
         panelFilter.add(txtTanggalSelesai);
+
         panelFilter.add(btnTampilkan);
         panelFilter.add(btnReset);
+        panelFilter.add(btnPratinjau);
+        panelFilter.add(btnCetak);
 
-        // TABEL LAPORAN
+        // ================= TABEL LAPORAN =================
+
         modelTabel = new DefaultTableModel(
                 new Object[]{
                     "No",
@@ -96,43 +140,81 @@ public class FormLaporan extends JFrame {
                     "Nama Menu",
                     "Total Terjual",
                     "Total Pendapatan"
-                }, 0
+                },
+                0
         ) {
             @Override
-            public boolean isCellEditable(int row, int column) {
+            public boolean isCellEditable(
+                    int row,
+                    int column
+            ) {
                 return false;
             }
         };
 
         tabelLaporan = new JTable(modelTabel);
+
         tabelLaporan.setRowHeight(25);
+
         tabelLaporan.getTableHeader().setFont(
                 new Font("SansSerif", Font.BOLD, 12)
         );
 
-        JScrollPane scrollPane = new JScrollPane(tabelLaporan);
+        JScrollPane scrollPane = new JScrollPane(
+                tabelLaporan
+        );
+
         scrollPane.setBorder(
-                BorderFactory.createTitledBorder("Data Laporan Penjualan")
+                BorderFactory.createTitledBorder(
+                        "Data Laporan Penjualan"
+                )
         );
 
-        JPanel panelTengah = new JPanel(new BorderLayout(10, 10));
-        panelTengah.add(panelFilter, BorderLayout.NORTH);
-        panelTengah.add(scrollPane, BorderLayout.CENTER);
+        // ================= PANEL TENGAH =================
 
-        panelUtama.add(panelTengah, BorderLayout.CENTER);
+        JPanel panelTengah = new JPanel(
+                new BorderLayout(10, 10)
+        );
 
-        // TOTAL LAPORAN
-        JPanel panelTotal = new JPanel(new GridLayout(1, 2, 15, 10));
+        panelTengah.add(
+                panelFilter,
+                BorderLayout.NORTH
+        );
+
+        panelTengah.add(
+                scrollPane,
+                BorderLayout.CENTER
+        );
+
+        panelUtama.add(
+                panelTengah,
+                BorderLayout.CENTER
+        );
+
+        // ================= RINGKASAN =================
+
+        JPanel panelTotal = new JPanel(
+                new GridLayout(1, 2, 15, 10)
+        );
+
         panelTotal.setBorder(
-                BorderFactory.createTitledBorder("Ringkasan Penjualan")
+                BorderFactory.createTitledBorder(
+                        "Ringkasan Penjualan"
+                )
         );
 
-        lblTotalTerjual = new JLabel("Total Terjual: 0");
-        lblTotalPendapatan = new JLabel("Total Pendapatan: Rp0");
+        lblTotalTerjual = new JLabel(
+                "Total Terjual: 0"
+        );
+
+        lblTotalPendapatan = new JLabel(
+                "Total Pendapatan: Rp0"
+        );
 
         lblTotalTerjual.setFont(
                 new Font("SansSerif", Font.BOLD, 14)
         );
+
         lblTotalPendapatan.setFont(
                 new Font("SansSerif", Font.BOLD, 14)
         );
@@ -140,37 +222,98 @@ public class FormLaporan extends JFrame {
         panelTotal.add(lblTotalTerjual);
         panelTotal.add(lblTotalPendapatan);
 
-        panelUtama.add(panelTotal, BorderLayout.SOUTH);
+        panelUtama.add(
+                panelTotal,
+                BorderLayout.SOUTH
+        );
 
-        // AKSI TOMBOL
-        btnTampilkan.addActionListener(e -> tampilkanLaporan());
+        // ================= ACTION LISTENER =================
+
+        btnTampilkan.addActionListener(
+                e -> tampilkanLaporan()
+        );
 
         btnReset.addActionListener(e -> {
             txtTanggalMulai.setText("");
             txtTanggalSelesai.setText("");
+
             modelTabel.setRowCount(0);
-            lblTotalTerjual.setText("Total Terjual: 0");
-            lblTotalPendapatan.setText("Total Pendapatan: Rp0");
+
+            lblTotalTerjual.setText(
+                    "Total Terjual: 0"
+            );
+
+            lblTotalPendapatan.setText(
+                    "Total Pendapatan: Rp0"
+            );
+        });
+
+        // Tombol Pratinjau
+        btnPratinjau.addActionListener(e -> {
+
+            if (modelTabel.getRowCount() == 0) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Tidak ada data laporan untuk ditampilkan!",
+                        "Informasi",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+                return;
+            }
+
+            CetakLaporanUtil.pratinjau(
+                    tabelLaporan,
+                    "Laporan Penjualan Kedai Kopi"
+            );
+        });
+
+        // Tombol Cetak
+        btnCetak.addActionListener(e -> {
+
+            if (modelTabel.getRowCount() == 0) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Tidak ada data laporan untuk dicetak!",
+                        "Informasi",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+                return;
+            }
+
+            CetakLaporanUtil.cetak(
+                    tabelLaporan,
+                    "Laporan Penjualan Kedai Kopi"
+            );
         });
 
         setContentPane(panelUtama);
     }
 
+    // ================= METHOD TAMPILKAN LAPORAN =================
+
     private void tampilkanLaporan() {
+
         try {
+
             LocalDate tanggalMulai =
-                    LocalDate.parse(txtTanggalMulai.getText().trim());
+                    LocalDate.parse(
+                            txtTanggalMulai.getText().trim()
+                    );
 
             LocalDate tanggalSelesai =
-                    LocalDate.parse(txtTanggalSelesai.getText().trim());
+                    LocalDate.parse(
+                            txtTanggalSelesai.getText().trim()
+                    );
 
             if (tanggalSelesai.isBefore(tanggalMulai)) {
+
                 JOptionPane.showMessageDialog(
                         this,
                         "Tanggal selesai tidak boleh sebelum tanggal mulai!",
                         "Validasi Tanggal",
                         JOptionPane.WARNING_MESSAGE
                 );
+
                 return;
             }
 
@@ -183,25 +326,32 @@ public class FormLaporan extends JFrame {
             modelTabel.setRowCount(0);
 
             int totalTerjual = 0;
-            BigDecimal totalPendapatan = BigDecimal.ZERO;
+
+            BigDecimal totalPendapatan =
+                    BigDecimal.ZERO;
 
             int nomor = 1;
 
             for (ItemLaporanPenjualan item : data) {
 
-                modelTabel.addRow(new Object[]{
-                    nomor++,
-                    item.getIdMenu(),
-                    item.getNamaMenu(),
-                    item.getTotalTerjual(),
-                    formatRupiah.format(item.getTotalPendapatan())
-                });
+                modelTabel.addRow(
+                        new Object[]{
+                            nomor++,
+                            item.getIdMenu(),
+                            item.getNamaMenu(),
+                            item.getTotalTerjual(),
+                            formatRupiah.format(
+                                    item.getTotalPendapatan()
+                            )
+                        }
+                );
 
                 totalTerjual += item.getTotalTerjual();
 
-                totalPendapatan = totalPendapatan.add(
-                        item.getTotalPendapatan()
-                );
+                totalPendapatan =
+                        totalPendapatan.add(
+                                item.getTotalPendapatan()
+                        );
             }
 
             lblTotalTerjual.setText(
@@ -214,6 +364,7 @@ public class FormLaporan extends JFrame {
             );
 
             if (data.isEmpty()) {
+
                 JOptionPane.showMessageDialog(
                         this,
                         "Tidak ada data penjualan pada periode tersebut.",
@@ -223,6 +374,7 @@ public class FormLaporan extends JFrame {
             }
 
         } catch (DateTimeParseException ex) {
+
             JOptionPane.showMessageDialog(
                     this,
                     "Format tanggal harus YYYY-MM-DD!",
@@ -231,6 +383,7 @@ public class FormLaporan extends JFrame {
             );
 
         } catch (IllegalArgumentException ex) {
+
             JOptionPane.showMessageDialog(
                     this,
                     ex.getMessage(),
@@ -239,17 +392,20 @@ public class FormLaporan extends JFrame {
             );
 
         } catch (SQLException ex) {
+
             JOptionPane.showMessageDialog(
                     this,
-                    "Gagal mengambil laporan: " + ex.getMessage(),
+                    "Gagal mengambil laporan: "
+                    + ex.getMessage(),
                     "Kesalahan Database",
                     JOptionPane.ERROR_MESSAGE
             );
         }
     }
 
-    // MAIN UNTUK MENJALANKAN FORM
+
     public static void main(String[] args) {
+
         SwingUtilities.invokeLater(() -> {
             new FormLaporan().setVisible(true);
         });
