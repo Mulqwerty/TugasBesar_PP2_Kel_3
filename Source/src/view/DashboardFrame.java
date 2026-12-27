@@ -56,7 +56,7 @@ public class DashboardFrame extends JFrame {
         btnKasir.addActionListener(e -> tampilkanInfoMenu("Transaksi Kasir"));
 
         JButton btnStokOpname = new JButton("Stok Opname");
-        btnStokOpname.addActionListener(e -> tampilkanInfoMenu("Stok Opname"));
+        btnStokOpname.addActionListener(e -> new FormStokOpname(this).setVisible(true));
 
         JButton btnPembelian = new JButton("Pembelian Bahan");
         btnPembelian.addActionListener(e -> tampilkanInfoMenu("Pembelian Bahan"));

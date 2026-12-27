@@ -51,8 +51,17 @@ public class StokOpnameDAOImpl implements StokOpnameDAO {
                     }
                 }
 
+                if (opname.getStokSistem() != null
+                        && stokSistem.compareTo(opname.getStokSistem()) != 0) {
+                    throw new SQLException("Stok berubah. Klik Refresh dan periksa kembali.");
+                }
                 opname.setStokSistem(stokSistem);
                 BigDecimal selisih = opname.hitungSelisih();
+
+                if (selisih.signum() != 0 && (opname.getKeterangan() == null
+                        || opname.getKeterangan().trim().isEmpty())) {
+                    throw new SQLException("Isi keterangan untuk selisih stok.");
+                }
 
                 try (PreparedStatement psInsert = conn.prepareStatement(sqlInsert)) {
                     psInsert.setTimestamp(1, Timestamp.valueOf(opname.getTanggal()));
@@ -93,14 +102,14 @@ public class StokOpnameDAOImpl implements StokOpnameDAO {
 
     @Override
     public List<StokOpname> findAll() throws SQLException {
-        String sql = "SELECT * FROM stok_opname ORDER BY tanggal DESC";
+        String sql = "SELECT * FROM stok_opname ORDER BY tanggal DESC, id_opname DESC";
         return ambilData(sql, 0, false);
     }
 
     @Override
     public List<StokOpname> findByBahan(int idBahan) throws SQLException {
         String sql = "SELECT * FROM stok_opname "
-                + "WHERE id_bahan = ? ORDER BY tanggal DESC";
+                + "WHERE id_bahan = ? ORDER BY tanggal DESC, id_opname DESC";
         return ambilData(sql, idBahan, true);
     }
 
