@@ -1,6 +1,7 @@
 
 package view;
 
+import util.FormatUtil;
 import dao.MenuDAOImpl;
 import model.Menu;
 import model.Makanan;
@@ -254,11 +255,11 @@ public class FormMenu extends JFrame {
 
             for (Menu menu : daftarMenu) {
                 modelTabel.addRow(new Object[]{
-                    menu.getIdMenu(),
-                    menu.getNamaMenu(),
-                    menu.getTipeMenu(),
-                    menu.getHargaDasar(),
-                    menu.isPromoAktif() ? "Aktif" : "Tidak Aktif"
+                    menu.getIdMenu(),                                // Kolom 0: ID
+                    menu.getNamaMenu(),                              // Kolom 1: Nama Menu
+                    menu.getTipeMenu(),                              // Kolom 2: Tipe
+                    FormatUtil.formatRupiah(menu.getHargaDasar()),   // Kolom 3: Harga Dasar
+                    menu.isPromoAktif() ? "Aktif" : "Tidak Aktif"    // Kolom 4: Promo
                 });
             }
 
@@ -302,7 +303,7 @@ public class FormMenu extends JFrame {
         BigDecimal harga;
 
         try {
-            harga = new BigDecimal(hargaInput);
+            harga = FormatUtil.parseAngka(hargaInput);
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(
                 "Format harga tidak valid! Gunakan angka."

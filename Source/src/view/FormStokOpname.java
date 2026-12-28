@@ -1,6 +1,7 @@
 
 package view;
 
+import util.FormatUtil;
 import dao.BahanDAO;
 import dao.BahanDAOImpl;
 import dao.StokOpnameDAO;
@@ -114,7 +115,7 @@ public class FormStokOpname extends JDialog {
         Bahan bahan = (Bahan) cmbBahan.getSelectedItem();
 
         if (bahan != null) {
-            txtStokSistem.setText(bahan.getStok().toPlainString());
+            txtStokSistem.setText(FormatUtil.formatAngka(bahan.getStok()));
         } else {
             txtStokSistem.setText("");
         }
@@ -147,7 +148,7 @@ public class FormStokOpname extends JDialog {
         opname.setIdBahan(bahan.getIdBahan());
         opname.setStokSistem(bahan.getStok());
         opname.setStokFisik(bacaStok(txtStokFisik.getText()));
-        txtSelisih.setText(opname.getSelisih().toPlainString());
+        txtSelisih.setText(FormatUtil.formatAngka(opname.getSelisih()));
         return opname;
     }
 
@@ -200,9 +201,9 @@ public class FormStokOpname extends JDialog {
                 tableModel.addRow(new Object[]{
                     o.getTanggal(),
                     namaBahan(o.getIdBahan()),
-                    o.getStokSistem(),
-                    o.getStokFisik(),
-                    o.getSelisih(),
+                    FormatUtil.formatAngka(o.getStokSistem()),
+                    FormatUtil.formatAngka(o.getStokFisik()),
+                    FormatUtil.formatAngka(o.getSelisih()),
                     o.getKeterangan()
                 });
             }

@@ -26,7 +26,7 @@ public class DashboardFrame extends JFrame {
     private void initComponents() {
         setTitle("Dashboard - Kasir & Stok Kedai Kopi");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(520, 360);
+        setSize(520, 380);
         setLocationRelativeTo(null);
         setResizable(false);
 
@@ -61,8 +61,11 @@ public class DashboardFrame extends JFrame {
         JButton btnPembelian = new JButton("Pembelian Bahan");
         btnPembelian.addActionListener(e -> tampilkanInfoMenu("Pembelian Bahan"));
 
-        JButton btnMenuResep = new JButton("Master Menu & Resep");
-        btnMenuResep.addActionListener(e -> tampilkanInfoMenu("Master Menu & Resep"));
+        JButton btnMasterMenu = new JButton("Master Menu");
+        btnMasterMenu.addActionListener(e -> new FormMenu().setVisible(true));
+
+        JButton btnKelolaResep = new JButton("Kelola Resep");
+        btnKelolaResep.addActionListener(e -> new FormResep().setVisible(true));
 
         // Menu yang bisa diakses semua role (ADMIN & KASIR)
         menuPanel.add(btnKasir);
@@ -71,7 +74,8 @@ public class DashboardFrame extends JFrame {
         // Menu khusus ADMIN
         if (pengguna.isAdmin()) {
             menuPanel.add(btnPembelian);
-            menuPanel.add(btnMenuResep);
+            menuPanel.add(btnMasterMenu);
+            menuPanel.add(btnKelolaResep);
         }
 
         mainPanel.add(menuPanel, BorderLayout.CENTER);
