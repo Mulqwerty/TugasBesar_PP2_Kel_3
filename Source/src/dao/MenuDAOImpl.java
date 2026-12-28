@@ -1,4 +1,3 @@
-
 package dao;
 
 import java.sql.Connection;
@@ -16,7 +15,6 @@ import model.Minuman;
 import util.KoneksiDB;
 
 public class MenuDAOImpl implements MenuDAO {
-
     @Override
     public List<Menu> findAll() throws SQLException {
         String sql = "SELECT id_menu, nama_menu, tipe_menu, "
@@ -171,6 +169,51 @@ public class MenuDAOImpl implements MenuDAO {
                 return rs.next() && rs.getInt(1) > 0;
             }
         }
+    }
+
+    // Pencarian menu berdasarkan nama dan filter tipe menu
+    public List<Menu> searchAndFilter(String keyword, String tipeMenu)
+            throws SQLException {
+
+        if (keyword == null) {
+            keyword = "";
+        }
+
+        StringBuilder sql = new StringBuilder(
+            "SELECT id_menu, nama_menu, tipe_menu, "
+          + "harga_dasar, promo_aktif "
+          + "FROM menu WHERE nama_menu LIKE ? "
+        );
+
+        boolean filterTipe = tipeMenu != null
+                && !tipeMenu.trim().isEmpty()
+                && !tipeMenu.equalsIgnoreCase("SEMUA");
+
+        if (filterTipe) {
+            sql.append("AND tipe_menu = ? ");
+        }
+
+        sql.append("ORDER BY nama_menu ASC");
+
+        List<Menu> daftarMenu = new ArrayList<>();
+
+        try (Connection conn = KoneksiDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+
+            ps.setString(1, "%" + keyword.trim() + "%");
+
+            if (filterTipe) {
+                ps.setString(2, tipeMenu.trim().toUpperCase());
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    daftarMenu.add(mapMenu(rs));
+                }
+            }
+        }
+
+        return daftarMenu;
     }
 
     private Menu mapMenu(ResultSet rs) throws SQLException {
