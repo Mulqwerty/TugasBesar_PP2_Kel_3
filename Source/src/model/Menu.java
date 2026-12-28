@@ -1,3 +1,4 @@
+
 package model;
 
 import java.math.BigDecimal;
@@ -14,24 +15,32 @@ public abstract class Menu {
 
     public Menu(int idMenu, String namaMenu, BigDecimal hargaDasar, boolean promoAktif) {
         this.idMenu = idMenu;
-        this.namaMenu = namaMenu;
+        setNamaMenu(namaMenu);
         setHargaDasar(hargaDasar);
         this.promoAktif = promoAktif;
     }
 
     public Menu(String namaMenu, BigDecimal hargaDasar, boolean promoAktif) {
-        this.namaMenu = namaMenu;
+        setNamaMenu(namaMenu);
         setHargaDasar(hargaDasar);
         this.promoAktif = promoAktif;
     }
 
+    // Abstraksi
     public abstract String getTipeMenu();
+
+    public abstract BigDecimal hitungHargaJual();
+
+    public abstract String getInfoKategori();
 
     public int getIdMenu() {
         return idMenu;
     }
 
     public void setIdMenu(int idMenu) {
+        if (idMenu < 0) {
+            throw new IllegalArgumentException("ID menu tidak valid!");
+        }
         this.idMenu = idMenu;
     }
 
@@ -40,7 +49,10 @@ public abstract class Menu {
     }
 
     public void setNamaMenu(String namaMenu) {
-        this.namaMenu = namaMenu;
+        if (namaMenu == null || namaMenu.trim().isEmpty()) {
+            throw new IllegalArgumentException("Nama menu tidak boleh kosong!");
+        }
+        this.namaMenu = namaMenu.trim();
     }
 
     public BigDecimal getHargaDasar() {
@@ -48,8 +60,11 @@ public abstract class Menu {
     }
 
     public void setHargaDasar(BigDecimal hargaDasar) {
-        if (hargaDasar == null || hargaDasar.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Harga dasar harus lebih dari 0!");
+        if (hargaDasar == null ||
+            hargaDasar.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException(
+                "Harga dasar harus lebih dari 0!"
+            );
         }
         this.hargaDasar = hargaDasar;
     }
