@@ -61,4 +61,10 @@ public abstract class Menu {
     public void setPromoAktif(boolean promoAktif) {
         this.promoAktif = promoAktif;
     }
+
+    // Menampilkan nama menu pada JComboBox
+    @Override
+    public String toString() {
+        return namaMenu;
+    }
 }
