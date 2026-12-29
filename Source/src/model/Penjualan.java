@@ -68,6 +68,10 @@ public class Penjualan {
         return kembalian;
     }
 
+    public void setKembalian(BigDecimal kembalian) {
+    this.kembalian = kembalian;
+}
+
     public void hitungTotal() {
         totalBayar = BigDecimal.ZERO;
         for (DetailPenjualan item : items) {
