@@ -13,6 +13,8 @@ import model.Pengguna;
 
 public class DashboardFrame extends JFrame {
 
+    private static final long serialVersionUID = 1L;
+
     private final Pengguna pengguna;
 
     public DashboardFrame(Pengguna pengguna) {
@@ -53,13 +55,13 @@ public class DashboardFrame extends JFrame {
         menuPanel.setBorder(BorderFactory.createEmptyBorder(15, 0, 15, 0));
 
         JButton btnKasir = new JButton("Transaksi Kasir");
-        btnKasir.addActionListener(e -> tampilkanInfoMenu("Transaksi Kasir"));
+        btnKasir.addActionListener(e -> new FormPenjualan(pengguna.getIdPengguna()).setVisible(true));
 
         JButton btnStokOpname = new JButton("Stok Opname");
         btnStokOpname.addActionListener(e -> new FormStokOpname(this).setVisible(true));
 
         JButton btnPembelian = new JButton("Pembelian Bahan");
-        btnPembelian.addActionListener(e -> tampilkanInfoMenu("Pembelian Bahan"));
+        btnPembelian.addActionListener(e -> new FormPembelianBahan(pengguna).setVisible(true));
 
         JButton btnMasterMenu = new JButton("Master Menu");
         btnMasterMenu.addActionListener(e -> new FormMenu().setVisible(true));
@@ -89,15 +91,6 @@ public class DashboardFrame extends JFrame {
         mainPanel.add(footerPanel, BorderLayout.SOUTH);
 
         setContentPane(mainPanel);
-    }
-
-    private void tampilkanInfoMenu(String namaMenu) {
-        JOptionPane.showMessageDialog(
-                this,
-                "Fitur " + namaMenu + " akan dihubungkan pada tahap integrasi berikutnya.",
-                namaMenu,
-                JOptionPane.INFORMATION_MESSAGE
-        );
     }
 
     private void prosesLogout() {
