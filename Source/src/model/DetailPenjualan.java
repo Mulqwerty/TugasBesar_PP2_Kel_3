@@ -8,6 +8,7 @@ public class DetailPenjualan {
     private int idPenjualan;
     private int idMenu;
     private String namaMenu;
+    private String tipeMenu;
     private int jumlah;
     private BigDecimal hargaSatuan;
     private BigDecimal subtotal;
@@ -52,6 +53,14 @@ public class DetailPenjualan {
 
     public void setNamaMenu(String namaMenu) {
         this.namaMenu = namaMenu;
+    }
+
+    public String getTipeMenu() {
+        return tipeMenu;
+    }
+
+    public void setTipeMenu(String tipeMenu) {
+        this.tipeMenu = tipeMenu;
     }
 
     public int getJumlah() {
