@@ -9,6 +9,7 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.GridLayout;
 import java.awt.Insets;
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
@@ -81,15 +82,25 @@ public class FormPembelianBahan extends JFrame {
 
     private void initComponents() {
         setTitle("Pembelian Bahan Baku - Kedai Kopi");
-        setSize(900, 600);
+        setSize(900, 620);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
         JPanel panelUtama = new JPanel(new BorderLayout(10, 10));
         panelUtama.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
+        JPanel panelHeader = new JPanel(new GridLayout(2, 1, 2, 2));
         JLabel lblJudul = new JLabel("PENCATATAN PEMBELIAN BAHAN BAKU", JLabel.CENTER);
         lblJudul.setFont(new Font("SansSerif", Font.BOLD, 18));
+
+        JLabel lblInfo = new JLabel(
+                "Info: Setiap pembelian yang disimpan akan otomatis menambah Stok Sistem bahan baku.",
+                JLabel.CENTER
+        );
+        lblInfo.setFont(new Font("SansSerif", Font.ITALIC, 12));
+
+        panelHeader.add(lblJudul);
+        panelHeader.add(lblInfo);
 
         JPanel panelForm = new JPanel(new GridBagLayout());
         panelForm.setBorder(BorderFactory.createTitledBorder("Input Pembelian"));
@@ -133,7 +144,7 @@ public class FormPembelianBahan extends JFrame {
         panelTombol.add(btnSegarkan);
 
         JPanel panelAtas = new JPanel(new BorderLayout(8, 8));
-        panelAtas.add(lblJudul, BorderLayout.NORTH);
+        panelAtas.add(panelHeader, BorderLayout.NORTH);
         panelAtas.add(panelForm, BorderLayout.CENTER);
         panelAtas.add(panelTombol, BorderLayout.SOUTH);
 
@@ -364,6 +375,9 @@ public class FormPembelianBahan extends JFrame {
             return;
         }
 
+        final BigDecimal stokSebelum = bahan.getStok();
+        final BigDecimal stokSesudah = stokSebelum.add(jumlah);
+
         PembelianBahan pembelian = new PembelianBahan(
                 bahan.getIdBahan(),
                 pengguna.getIdPengguna(),
@@ -391,9 +405,13 @@ public class FormPembelianBahan extends JFrame {
                     bersihkanInput();
                     JOptionPane.showMessageDialog(
                             FormPembelianBahan.this,
-                            "Pembelian #" + idBaru + " berhasil disimpan.\nStok "
-                                    + bahan.getNamaBahan() + " bertambah "
-                                    + FormatUtil.formatAngka(jumlah) + " " + bahan.getSatuan() + ".",
+                            "Pembelian #" + idBaru + " berhasil disimpan.\n"
+                                    + "Bahan: " + bahan.getNamaBahan() + "\n"
+                                    + "Stok bertambah: +" + FormatUtil.formatAngka(jumlah)
+                                    + " " + bahan.getSatuan() + "\n"
+                                    + "Perubahan stok: " + FormatUtil.formatAngka(stokSebelum)
+                                    + " " + bahan.getSatuan() + " -> "
+                                    + FormatUtil.formatAngka(stokSesudah) + " " + bahan.getSatuan(),
                             "Simpan Berhasil",
                             JOptionPane.INFORMATION_MESSAGE
                     );
