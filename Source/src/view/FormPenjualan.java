@@ -7,6 +7,7 @@ import dao.PenjualanDAOImpl;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.GridLayout;
 import java.math.BigDecimal;
 import java.text.ParseException;
@@ -26,6 +27,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JSpinner;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingWorker;
 import javax.swing.event.DocumentEvent;
@@ -50,6 +52,8 @@ public class FormPenjualan extends JFrame {
     // Komponen keranjang
     private JTable tabelKeranjang;
     private DefaultTableModel modelTabel;
+    private JButton btnHapusItem;
+    private JButton btnKosongkan;
 
     // Komponen pembayaran
     private JTextField txtTotal;
@@ -62,6 +66,7 @@ public class FormPenjualan extends JFrame {
 
     // Panel tampilan
     private JPanel panelUtama;
+    private JPanel panelAtas;
     private JPanel panelMenu;
     private JPanel panelKeranjang;
     private JPanel panelPembayaran;
@@ -78,6 +83,16 @@ public class FormPenjualan extends JFrame {
     private final List<DetailPenjualan> keranjang;
     private BigDecimal totalPembayaran = BigDecimal.ZERO;
 
+    private static class HasilSimpan {
+        final int idTransaksi;
+        final List<String> ringkasanBahan;
+
+        HasilSimpan(int idTransaksi, List<String> ringkasanBahan) {
+            this.idTransaksi = idTransaksi;
+            this.ringkasanBahan = ringkasanBahan;
+        }
+    }
+
     // Constructor untuk pengujian sementara
     public FormPenjualan() {
         this(1);
@@ -87,8 +102,8 @@ public class FormPenjualan extends JFrame {
     public FormPenjualan(int idPengguna) {
         this.idPengguna = idPengguna;
 
-        setTitle("Form Penjualan");
-        setSize(900, 600);
+        setTitle("Transaksi Kasir - Kedai Kopi");
+        setSize(920, 620);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
 
@@ -104,11 +119,19 @@ public class FormPenjualan extends JFrame {
     // Membuat tampilan
     private void buatTampilan() {
         panelUtama = new JPanel(new BorderLayout(10, 10));
-        panelUtama.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        panelUtama.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
-        panelMenu = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        panelKeranjang = new JPanel(new BorderLayout());
-        panelPembayaran = new JPanel(new GridLayout(5, 2, 10, 10));
+        panelAtas = new JPanel(new BorderLayout(6, 6));
+        JLabel lblInfoStok = new JLabel(
+                "Info: Stok bahan baku akan otomatis berkurang sesuai resep setelah pembayaran berhasil."
+        );
+        lblInfoStok.setFont(new Font("SansSerif", Font.ITALIC, 12));
+
+        panelMenu = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
+        panelMenu.setBorder(BorderFactory.createTitledBorder("Pilih Pesanan"));
+        panelKeranjang = new JPanel(new BorderLayout(6, 6));
+        panelPembayaran = new JPanel(new GridLayout(5, 2, 10, 8));
+        panelPembayaran.setBorder(BorderFactory.createTitledBorder("Pembayaran"));
 
         // Komponen pilihan menu
         comboMenu = new JComboBox<>();
@@ -124,6 +147,9 @@ public class FormPenjualan extends JFrame {
         panelMenu.add(new JLabel("Jumlah:"));
         panelMenu.add(spinnerJumlah);
         panelMenu.add(btnTambah);
+
+        panelAtas.add(lblInfoStok, BorderLayout.NORTH);
+        panelAtas.add(panelMenu, BorderLayout.CENTER);
 
         // Memuat menu dari database
         muatDaftarMenu();
@@ -147,9 +173,28 @@ public class FormPenjualan extends JFrame {
         };
 
         tabelKeranjang = new JTable(modelTabel);
+        tabelKeranjang.setRowHeight(24);
+        tabelKeranjang.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         JScrollPane scrollTabel = new JScrollPane(tabelKeranjang);
 
-        panelKeranjang.add(new JLabel("Daftar Keranjang"), BorderLayout.NORTH);
+        JPanel panelHeaderKeranjang = new JPanel(new BorderLayout());
+        JLabel lblKeranjang = new JLabel("Daftar Keranjang Pesanan");
+        lblKeranjang.setFont(new Font("SansSerif", Font.BOLD, 13));
+
+        JPanel panelTombolKeranjang = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        btnHapusItem = new JButton("Hapus Item Terpilih");
+        btnHapusItem.addActionListener(e -> hapusItemTerpilih());
+
+        btnKosongkan = new JButton("Kosongkan Keranjang");
+        btnKosongkan.addActionListener(e -> kosongkanKeranjang());
+
+        panelTombolKeranjang.add(btnHapusItem);
+        panelTombolKeranjang.add(btnKosongkan);
+
+        panelHeaderKeranjang.add(lblKeranjang, BorderLayout.WEST);
+        panelHeaderKeranjang.add(panelTombolKeranjang, BorderLayout.EAST);
+
+        panelKeranjang.add(panelHeaderKeranjang, BorderLayout.NORTH);
         panelKeranjang.add(scrollTabel, BorderLayout.CENTER);
 
         // Komponen pembayaran
@@ -206,7 +251,7 @@ public class FormPenjualan extends JFrame {
         });
 
         // Memasukkan panel ke tampilan utama
-        panelUtama.add(panelMenu, BorderLayout.NORTH);
+        panelUtama.add(panelAtas, BorderLayout.NORTH);
         panelUtama.add(panelKeranjang, BorderLayout.CENTER);
         panelUtama.add(panelPembayaran, BorderLayout.SOUTH);
 
@@ -231,7 +276,7 @@ public class FormPenjualan extends JFrame {
         }
     }
 
-    // Menambahkan menu ke keranjang
+    // Menambahkan menu ke keranjang (otomatis menggabungkan jika menu sudah ada)
     private void tambahKeKeranjang() {
         Menu menuDipilih = (Menu) comboMenu.getSelectedItem();
 
@@ -270,6 +315,25 @@ public class FormPenjualan extends JFrame {
         // Pemanggilan polimorfik harga jual menu
         BigDecimal hargaSatuan = menuDipilih.hitungHargaJual();
 
+        // Cek apakah menu yang sama sudah ada di keranjang
+        for (int i = 0; i < keranjang.size(); i++) {
+            DetailPenjualan existing = keranjang.get(i);
+            if (existing.getIdMenu() == menuDipilih.getIdMenu()) {
+                int jumlahBaru = existing.getJumlah() + jumlah;
+                BigDecimal subtotalBaru = existing.getHargaSatuan()
+                        .multiply(BigDecimal.valueOf(jumlahBaru));
+                existing.setJumlah(jumlahBaru);
+                existing.setSubtotal(subtotalBaru);
+
+                modelTabel.setValueAt(jumlahBaru, i, 3);
+                modelTabel.setValueAt(FormatUtil.formatRupiah(subtotalBaru), i, 4);
+
+                spinnerJumlah.setValue(1);
+                hitungTotal();
+                return;
+            }
+        }
+
         DetailPenjualan detail = new DetailPenjualan(
                 menuDipilih.getIdMenu(),
                 jumlah,
@@ -288,6 +352,51 @@ public class FormPenjualan extends JFrame {
 
         spinnerJumlah.setValue(1);
         hitungTotal();
+    }
+
+    // Menghapus satu item terpilih dari keranjang
+    private void hapusItemTerpilih() {
+        int baris = tabelKeranjang.getSelectedRow();
+        if (baris < 0) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Pilih item di tabel keranjang yang ingin dihapus terlebih dahulu.",
+                    "Item Belum Dipilih",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        keranjang.remove(baris);
+        modelTabel.removeRow(baris);
+        hitungTotal();
+    }
+
+    // Mengosongkan seluruh isi keranjang
+    private void kosongkanKeranjang() {
+        if (keranjang.isEmpty()) {
+            return;
+        }
+
+        int konfirmasi = JOptionPane.showConfirmDialog(
+                this,
+                "Yakin ingin mengosongkan seluruh pesanan di keranjang?",
+                "Konfirmasi Kosongkan Keranjang",
+                JOptionPane.YES_NO_OPTION);
+
+        if (konfirmasi == JOptionPane.YES_OPTION) {
+            resetKeranjang();
+        }
+    }
+
+    private void resetKeranjang() {
+        keranjang.clear();
+        modelTabel.setRowCount(0);
+        totalPembayaran = BigDecimal.ZERO;
+
+        txtTotal.setText(FormatUtil.formatRupiah(BigDecimal.ZERO));
+        txtUangDiterima.setText("");
+        txtKembalian.setText(FormatUtil.formatRupiah(BigDecimal.ZERO));
+        spinnerJumlah.setValue(1);
     }
 
     // Menghitung total pembayaran
@@ -328,6 +437,8 @@ public class FormPenjualan extends JFrame {
     private void setKontrolAktif(boolean aktif) {
         btnBayar.setEnabled(aktif);
         btnTambah.setEnabled(aktif);
+        btnHapusItem.setEnabled(aktif);
+        btnKosongkan.setEnabled(aktif);
         comboMenu.setEnabled(aktif);
         spinnerJumlah.setEnabled(aktif);
         txtUangDiterima.setEnabled(aktif);
@@ -423,37 +534,42 @@ public class FormPenjualan extends JFrame {
         progressBar.setString("Menyimpan transaksi...");
 
         // Menjalankan penyimpanan di background
-        SwingWorker<Integer, Void> worker = new SwingWorker<Integer, Void>() {
+        SwingWorker<HasilSimpan, Void> worker = new SwingWorker<HasilSimpan, Void>() {
 
             @Override
-            protected Integer doInBackground() throws Exception {
-                return penjualanDAO.simpanTransaksi(penjualan);
+            protected HasilSimpan doInBackground() throws Exception {
+                int idTransaksi = penjualanDAO.simpanTransaksi(penjualan);
+                List<String> ringkasanBahan = penjualanDAO.ambilRingkasanPemakaianBahan(idTransaksi);
+                return new HasilSimpan(idTransaksi, ringkasanBahan);
             }
 
             @Override
             protected void done() {
                 try {
-                    int idTransaksi = get();
+                    HasilSimpan hasil = get();
+
+                    StringBuilder pesan = new StringBuilder();
+                    pesan.append("Transaksi berhasil disimpan!")
+                            .append("\nID Transaksi: ").append(hasil.idTransaksi)
+                            .append("\nTotal: ").append(FormatUtil.formatRupiah(totalTransaksi))
+                            .append("\nUang diterima: ").append(FormatUtil.formatRupiah(uangDiterima))
+                            .append("\nKembalian: ").append(FormatUtil.formatRupiah(kembalianTransaksi));
+
+                    if (hasil.ringkasanBahan != null && !hasil.ringkasanBahan.isEmpty()) {
+                        pesan.append("\n\nBahan baku yang otomatis berkurang:");
+                        for (String baris : hasil.ringkasanBahan) {
+                            pesan.append("\n").append(baris);
+                        }
+                    }
 
                     JOptionPane.showMessageDialog(
                             FormPenjualan.this,
-                            "Transaksi berhasil disimpan!"
-                                    + "\nID Transaksi: " + idTransaksi
-                                    + "\nTotal: " + FormatUtil.formatRupiah(totalTransaksi)
-                                    + "\nUang diterima: " + FormatUtil.formatRupiah(uangDiterima)
-                                    + "\nKembalian: " + FormatUtil.formatRupiah(kembalianTransaksi),
+                            pesan.toString(),
                             "Pembayaran Berhasil",
                             JOptionPane.INFORMATION_MESSAGE);
 
                     // Mengosongkan keranjang setelah berhasil
-                    keranjang.clear();
-                    modelTabel.setRowCount(0);
-                    totalPembayaran = BigDecimal.ZERO;
-
-                    txtTotal.setText(FormatUtil.formatRupiah(BigDecimal.ZERO));
-                    txtUangDiterima.setText("");
-                    txtKembalian.setText(FormatUtil.formatRupiah(BigDecimal.ZERO));
-                    spinnerJumlah.setValue(1);
+                    resetKeranjang();
 
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
