@@ -2,12 +2,10 @@
 
 Proyek Akhir Praktikum Pemrograman II
 
-> Lengkapi bagian bertanda `[isi ...]` berdasarkan kasus yang disetujui dosen dan informasi kelompok. Jangan memasukkan kredensial asli ke repositori.
-
 ## Identitas Kelompok
 
 - Nama aplikasi: Aplikasi Kasir dan Stok Kedai Kopi
-- Kelas praktikum: [isi kelas]
+- Kelas praktikum: C
 - Kasus yang disetujui: Kasir dan stok kedai kopi
 - Anggota:
   - Azriel Mulqie Hakim — 243040016
@@ -18,9 +16,9 @@ Proyek Akhir Praktikum Pemrograman II
 ## Teknologi
 
 - Java SE / JDK: JDK 21 (lingkungan pengembangan saat ini memakai Eclipse Temurin 21.0.13+1)
-- IDE: Visual Studio Code — [isi versi]
-- Laragon: [isi versi]
-- MySQL: [isi versi]
+- IDE: Visual Studio Code — 1.151.1
+- Laragon: 8
+- MySQL: Ver 8.4.3
 - MySQL Connector/J: 26.10.0, tersedia di `Source\lib\mysql-connector-j-26.10.0.jar`
 
 VS Code sudah dikonfigurasi untuk menambahkan Connector/J ke Java classpath melalui `.vscode\settings.json`. Pasang Extension Pack for Java agar proyek Java dapat dikenali dan dijalankan dari VS Code.
