@@ -9,6 +9,8 @@ public class Penjualan {
 
     private int idPenjualan;
     private int idPengguna;
+    private String namaKasir;
+    private String ringkasanPesanan;
     private LocalDateTime tanggalJual;
     private BigDecimal totalBayar = BigDecimal.ZERO;
     private BigDecimal uangDiterima = BigDecimal.ZERO;
@@ -34,6 +36,22 @@ public class Penjualan {
 
     public void setIdPengguna(int idPengguna) {
         this.idPengguna = idPengguna;
+    }
+
+    public String getNamaKasir() {
+        return namaKasir;
+    }
+
+    public void setNamaKasir(String namaKasir) {
+        this.namaKasir = namaKasir;
+    }
+
+    public String getRingkasanPesanan() {
+        return ringkasanPesanan;
+    }
+
+    public void setRingkasanPesanan(String ringkasanPesanan) {
+        this.ringkasanPesanan = ringkasanPesanan;
     }
 
     public LocalDateTime getTanggalJual() {
@@ -69,8 +87,8 @@ public class Penjualan {
     }
 
     public void setKembalian(BigDecimal kembalian) {
-    this.kembalian = kembalian;
-}
+        this.kembalian = kembalian;
+    }
 
     public void hitungTotal() {
         totalBayar = BigDecimal.ZERO;

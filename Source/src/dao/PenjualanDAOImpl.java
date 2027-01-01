@@ -1,4 +1,3 @@
-
 package dao;
 
 import java.math.BigDecimal;
@@ -15,6 +14,7 @@ import java.util.Map;
 
 import model.DetailPenjualan;
 import model.Penjualan;
+import util.FormatUtil;
 import util.KoneksiDB;
 
 public class PenjualanDAOImpl implements PenjualanDAO {
@@ -196,34 +196,36 @@ public class PenjualanDAOImpl implements PenjualanDAO {
                         }
                     }
                 }
-try (PreparedStatement psCekStok =
-        conn.prepareStatement(sqlCekStok)) {
 
-    for (Map.Entry<Integer, BigDecimal> entry
-            : totalKebutuhanBahan.entrySet()) {
+                try (PreparedStatement psCekStok =
+                        conn.prepareStatement(sqlCekStok)) {
 
-        int idBahan = entry.getKey();
-        BigDecimal kebutuhan = entry.getValue();
+                    for (Map.Entry<Integer, BigDecimal> entry
+                            : totalKebutuhanBahan.entrySet()) {
 
-        psCekStok.setInt(1, idBahan);
+                        int idBahan = entry.getKey();
+                        BigDecimal kebutuhan = entry.getValue();
 
-        try (ResultSet rs = psCekStok.executeQuery()) {
+                        psCekStok.setInt(1, idBahan);
 
-            if (!rs.next()) {
-                throw new SQLException(
-                        "Bahan tidak ditemukan: " + idBahan);
-            }
+                        try (ResultSet rs = psCekStok.executeQuery()) {
 
-            BigDecimal stok = rs.getBigDecimal("stok");
-            String namaBahan = rs.getString("nama_bahan");
+                            if (!rs.next()) {
+                                throw new SQLException(
+                                        "Bahan tidak ditemukan: " + idBahan);
+                            }
 
-            if (stok == null || stok.compareTo(kebutuhan) < 0) {
-                throw new SQLException(
-                        "Stok tidak cukup untuk bahan: " + namaBahan);
-            }
-        }
-    }
-}
+                            BigDecimal stok = rs.getBigDecimal("stok");
+                            String namaBahan = rs.getString("nama_bahan");
+
+                            if (stok == null || stok.compareTo(kebutuhan) < 0) {
+                                throw new SQLException(
+                                        "Stok tidak cukup untuk bahan: " + namaBahan);
+                            }
+                        }
+                    }
+                }
+
                 BigDecimal uangDiterima = penjualan.getUangDiterima();
 
                 if (uangDiterima == null
@@ -333,10 +335,18 @@ try (PreparedStatement psCekStok =
     public List<Penjualan> ambilRiwayatPenjualan()
             throws SQLException {
 
-        String sql = "SELECT id_penjualan, id_pengguna, tanggal, "
-                + "total_bayar, uang_diterima, kembalian "
-                + "FROM penjualan "
-                + "ORDER BY tanggal DESC";
+        String sql = "SELECT p.id_penjualan, p.id_pengguna, "
+                + "u.nama_lengkap AS nama_kasir, p.tanggal, "
+                + "p.total_bayar, p.uang_diterima, p.kembalian, "
+                + "GROUP_CONCAT(CONCAT(m.nama_menu, ' x', dp.qty) "
+                + "ORDER BY dp.id_detail SEPARATOR ', ') AS ringkasan_pesanan "
+                + "FROM penjualan p "
+                + "JOIN pengguna u ON p.id_pengguna = u.id_pengguna "
+                + "LEFT JOIN detail_penjualan dp ON p.id_penjualan = dp.id_penjualan "
+                + "LEFT JOIN menu m ON dp.id_menu = m.id_menu "
+                + "GROUP BY p.id_penjualan, p.id_pengguna, u.nama_lengkap, "
+                + "p.tanggal, p.total_bayar, p.uang_diterima, p.kembalian "
+                + "ORDER BY p.tanggal DESC, p.id_penjualan DESC";
 
         List<Penjualan> list = new ArrayList<>();
 
@@ -345,14 +355,16 @@ try (PreparedStatement psCekStok =
                 ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
-
                 Penjualan p = new Penjualan();
 
                 p.setIdPenjualan(rs.getInt("id_penjualan"));
                 p.setIdPengguna(rs.getInt("id_pengguna"));
+                p.setNamaKasir(rs.getString("nama_kasir"));
+
+                String ringkasan = rs.getString("ringkasan_pesanan");
+                p.setRingkasanPesanan(ringkasan != null ? ringkasan : "-");
 
                 Timestamp ts = rs.getTimestamp("tanggal");
-
                 if (ts != null) {
                     p.setTanggalJual(ts.toLocalDateTime());
                 }
@@ -360,11 +372,93 @@ try (PreparedStatement psCekStok =
                 p.setTotalBayar(rs.getBigDecimal("total_bayar"));
                 p.setUangDiterima(rs.getBigDecimal("uang_diterima"));
                 p.setKembalian(rs.getBigDecimal("kembalian"));
-                
+
                 list.add(p);
             }
         }
 
         return list;
+    }
+
+    @Override
+    public List<DetailPenjualan> ambilDetailPenjualan(int idPenjualan)
+            throws SQLException {
+
+        String sql = "SELECT dp.id_detail, dp.id_penjualan, dp.id_menu, "
+                + "m.nama_menu, m.tipe_menu, "
+                + "dp.qty, dp.harga_satuan, dp.subtotal "
+                + "FROM detail_penjualan dp "
+                + "JOIN menu m ON dp.id_menu = m.id_menu "
+                + "WHERE dp.id_penjualan = ? "
+                + "ORDER BY dp.id_detail ASC";
+
+        List<DetailPenjualan> daftarDetail = new ArrayList<>();
+
+        try (Connection conn = KoneksiDB.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, idPenjualan);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    DetailPenjualan d = new DetailPenjualan();
+                    d.setIdDetail(rs.getInt("id_detail"));
+                    d.setIdPenjualan(rs.getInt("id_penjualan"));
+                    d.setIdMenu(rs.getInt("id_menu"));
+                    d.setNamaMenu(rs.getString("nama_menu"));
+                    d.setTipeMenu(rs.getString("tipe_menu"));
+                    d.setJumlah(rs.getInt("qty"));
+                    d.setHargaSatuan(rs.getBigDecimal("harga_satuan"));
+                    d.setSubtotal(rs.getBigDecimal("subtotal"));
+                    daftarDetail.add(d);
+                }
+            }
+        }
+
+        return daftarDetail;
+    }
+
+    @Override
+    public List<String> ambilRingkasanPemakaianBahan(int idPenjualan)
+            throws SQLException {
+
+        String sql = "SELECT b.nama_bahan, b.satuan, b.stok, b.stok_minimum, "
+                + "SUM(r.takaran * dp.qty) AS total_terpakai "
+                + "FROM detail_penjualan dp "
+                + "JOIN resep r ON dp.id_menu = r.id_menu "
+                + "JOIN bahan b ON r.id_bahan = b.id_bahan "
+                + "WHERE dp.id_penjualan = ? "
+                + "GROUP BY b.id_bahan, b.nama_bahan, b.satuan, b.stok, b.stok_minimum "
+                + "ORDER BY b.nama_bahan ASC";
+
+        List<String> ringkasan = new ArrayList<>();
+
+        try (Connection conn = KoneksiDB.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, idPenjualan);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String nama = rs.getString("nama_bahan");
+                    String satuan = rs.getString("satuan");
+                    BigDecimal terpakai = rs.getBigDecimal("total_terpakai");
+                    BigDecimal sisaStok = rs.getBigDecimal("stok");
+                    BigDecimal stokMin = rs.getBigDecimal("stok_minimum");
+
+                    String statusMenipis = (sisaStok != null && stokMin != null
+                            && sisaStok.compareTo(stokMin) <= 0)
+                            ? " [MENIPIS]"
+                            : "";
+
+                    ringkasan.add("- " + nama + ": -"
+                            + FormatUtil.formatAngka(terpakai) + " " + satuan
+                            + " (sisa " + FormatUtil.formatAngka(sisaStok)
+                            + " " + satuan + ")" + statusMenipis);
+                }
+            }
+        }
+
+        return ringkasan;
     }
 }
