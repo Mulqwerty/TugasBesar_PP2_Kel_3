@@ -1,0 +1,76 @@
+Link GitHub: https://github.com/Mulqwerty/TugasBesar_PP2_Kel_3
+
+=== Jumlah Commit per Anggota ===
+    17	Mulqwerty
+    16	Areva22
+    13	vickaasn
+    10	Salwa Alya
+     8	Vicka Aulia Shafira Nurwina
+     1	tokyooolie
+
+=== Riwayat Commit ===
+26cad84 Mulqwerty 2026-12-30 Tambah model Bahan, PembelianBahan, dan BahanDAO untuk pengelolaan stok bahan dan perbaikan data_uji.sql
+34ceb83 Mulqwerty 2026-12-30 Merge pull request #11 from Mulqwerty/fitur-penjualan
+80598fd Mulqwerty 2026-12-30 Merge branch 'main' into fitur-penjualan
+c1d2da6 Salwa Alya 2026-12-29 Lengkapi representasi menu dan setter kembalian penjualan
+a416eca Salwa Alya 2026-12-29 Tambahkan validasi transaksi penjualan dan penanganan kesalahan
+3433fc6 Salwa Alya 2026-12-29 Integrasikan SwingWorker pada proses simpan transaksi penjualan dan pembaruan EDT
+a384a72 Salwa Alya 2026-12-28 Buat FormPenjualan Swing untuk antarmuka kasir dan keranjang pesanan
+10f1b6a Mulqwerty 2026-12-28 Implementasi PembelianDAO, tambah FormatUtil, serta perbaikan DashboardFrame, FormMenu, dan FormStokOpname
+b62521e Mulqwerty 2026-12-28 Merge pull request #10 from Mulqwerty/fitur-menu-resep
+c85182b Areva22 2026-12-28 Integrasikan pencarian dan filter menu pada FormMenu
+71ca9cb Areva22 2026-12-28 Tambahkan pencarian dan filter menu pada MenuDAOImpl
+b8836be Areva22 2026-12-28 Tambah FormResep untuk pengelolaan komposisi resep
+90b98fd Areva22 2026-12-28 Tambahkan ukuran suhu dan perhitungan harga Minuman
+da5c00e Areva22 2026-12-28 Tambahkan atribut porsi dan kemasan pada Makanan
+94f8fb0 Areva22 2026-12-28 Revisi abstraksi dan validasi model Menu
+7023689 Areva22 2026-12-28 Buat FormMenu untuk pengelolaan data menu
+6d93327 Vicka Aulia Shafira Nurwina 2026-12-27 Merge pull request #9 from vickaasn/fitur-opname-laporan
+a961d6b vickaasn 2026-12-27 mengerjakan bagian 9
+091bd18 vickaasn 2026-12-27 mengerjakan bagian 8
+b2d107c vickaasn 2026-12-27 mengerjakan bagian 7
+46132ae Vicka Aulia Shafira Nurwina 2026-12-27 Merge pull request #8 from vickaasn/fitur-opname-laporan
+5524063 vickaasn 2026-12-27 mengerjakan bagian 6
+4c7fb17 vickaasn 2026-12-27 Merge branch 'main' of https://github.com/Mulqwerty/TugasBesar_PP2_Kel_3 into fitur-opname-laporan # Please enter a commit message to explain why this merge is necessary, # especially if it merges an updated upstream into a topic branch. # # Lines starting with '#' will be ignored, and an empty message aborts # the commit.
+2245cf7 Salwa Alya 2026-12-27 Tambah manajemen transaksi JDBC commit dan rollback pada PenjualanDAOImpl
+f4057d1 vickaasn 2026-12-27 Lengkapi FormStokOpname Swing dengan validasi angka, keterangan selisih, dan pembaruan stok
+3d33cc3 Vicka Aulia Shafira Nurwina 2026-12-27 Merge pull request #7 from vickaasn/fitur-opname-laporan
+9ebc0f9 vickaasn 2026-12-27 WIP: implementasi form stok opname
+fe9241c Salwa Alya 2026-12-25 Tambah pengujian transaksi penjualan dan rollback
+6ae0820 Areva22 2026-12-25 Buat  ResepDAOImpl pengelolaan resep
+2a8c816 Areva22 2026-12-25 Buat ResepDAO untuk pengelolaan resep
+f9f416d Vicka Aulia Shafira Nurwina 2026-12-22 Merge pull request #6 from vickaasn/fitur-opname-laporan
+a4e03a0 vickaasn 2026-12-22 Buat form stok opname
+d256de0 Areva22 2026-12-22 Buat  MenuDAOImpl untuk pengelolaan menu
+0706257 Areva22 2026-12-22  MenuDAO menjadi interface
+9fb1b92 Salwa Alya 2026-12-22 Implementasi pengecekan kecukupan bahan penjualan
+74473ac Areva22 2026-12-22 Buat model Resep  bahan baku per menu
+be832b5 Mulqwerty 2026-12-22 Merge branch 'main' of https://github.com/Mulqwerty/TugasBesar_PP2_Kel_3
+c957a79 Mulqwerty 2026-12-22 Tambah model Bahan, PembelianBahan, dan BahanDAO untuk pengelolaan stok bahan dan perbaikan data_uji.sql
+b5f9616 Vicka Aulia Shafira Nurwina 2026-12-22 Merge pull request #5 from vickaasn/fitur-opname-laporan
+6f7897f Vicka Aulia Shafira Nurwina 2026-12-22 Merge branch 'Mulqwerty:main' into fitur-opname-laporan
+b0f0a7f vickaasn 2026-12-22 Implementasi DAO stok opname dengan transaksi JDBC
+5be9f20 Vicka Aulia Shafira Nurwina 2026-12-22 Merge pull request #4 from vickaasn/fitur-opname-laporan
+3c08ad4 vickaasn 2026-12-22 Buat model StokOpname dengan validasi dan perhitungan selisih
+4ffd8b9 vickaasn 2026-12-22  "Buat data_uji.sql sintetis berisi akun dummy ter-hash, bahan, menu, resep, dan transaksi awal dan perbaikan data hash"
+4c15859 Mulqwerty 2026-12-22 Buat DashboardFrame dengan kontrol akses role dan hubungkan navigasi dari FormLogin
+4acdee0 Vicka Aulia Shafira Nurwina 2026-12-22 Merge pull request #3 from vickaasn/fitur-opname-laporan
+6535333 vickaasn 2026-12-22 buat data_uji
+eda54f8 tokyooolie 2026-12-22 Merge pull request #2 from Mulqwerty/fitur-menu-resep
+3443dfb Mulqwerty 2026-12-22 Buat FormLogin Swing dengan penanganan login sukses, gagal, dan validasi field wajib
+32520ab Mulqwerty 2026-12-22 Implementasi PenggunaDAO dan PenggunaDAOImpl untuk autentikasi PreparedStatement
+2c8b44d Areva22 2026-12-22 Tambah diskon dan perhitungan promo
+0778ace Mulqwerty 2026-12-22 Perbaikan penjualanDAO
+e50a118 Mulqwerty 2026-12-22 Tambah model Pengguna dengan enkapsulasi dan utilitas hash password SHA-256
+552fb04 Mulqwerty 2026-12-22 Merge pull request #1 from vickaasn/fitur-opname-laporan
+1515ae0 vickaasn 2026-12-22 Tambah tabel stok_opname beserta relasi FK pada schema.sql
+e2bec62 Salwa Alya 2026-12-19 Buat interface PenjualanDAO dan kerangka implementasi PenjualanDAOImpl
+19cbd00 Salwa Alya 2026-12-19 Buat model Penjualan dan DetailPenjualan dengan perhitungan subtotal dan total
+e58d885 Salwa Alya 2026-12-19 Tambah tabel transaksi penjualan dan detail_penjualan pada schema.sql
+3729d2c Areva22 2026-12-19 Tambah tabel menu dan resep beserta model serta MenuDAO
+3ec7c21 Mulqwerty 2026-12-18 Perbaikan pada db.properties.example
+723dddb Mulqwerty 2026-12-18 Buat utilitas pembaca config db.properties dan kelas koneksi JDBC MySQL
+fdb314c Mulqwerty 2026-12-18 Tambah skema awal tabel pengguna, bahan, dan pembelian_bahan pada schema.sql
+c5ababa Areva22 2026-12-17 perbaikan
+47ea844 Areva22 2026-12-17 Tambahkan dokumentasi proyek dan konfigurasi awal Connector/J
+85fd4fc Mulqwerty 2026-12-14 Initial commit
